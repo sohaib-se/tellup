@@ -1,6 +1,8 @@
 export type AuthStackParamList = {
   Login: undefined;
-  OTP: undefined;
+  OTP: {
+    phoneNumber: string;
+  };
   ProfileSetup: undefined;
 };
 

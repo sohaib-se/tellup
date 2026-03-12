@@ -16,7 +16,16 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        presentation: 'card',
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
+        animation: 'slide_from_right',
+        animationTypeForReplace: 'push',
+      }}
+    >
       <Stack.Screen name="Auth" component={AuthNavigator} />
       <Stack.Screen name="Main" component={TabNavigator} />
       <Stack.Screen name="Chat" component={ChatScreen} />
