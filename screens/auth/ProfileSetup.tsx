@@ -11,10 +11,15 @@ import {
   useColorScheme,
   Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { AuthStackParamList } from '../../types/navigation.types';
+import { AuthStackParamList, RootStackParamList } from '../../types/navigation.types';
+
+type ProfileSetupNavigationProp = CompositeNavigationProp<
+  NativeStackNavigationProp<AuthStackParamList, 'ProfileSetup'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 const COLORS = {
   primary: '#1e8cfa',
@@ -40,7 +45,7 @@ const PLACEHOLDER_AVATAR =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuBc3-cMzc1DsGqRWkm23joi-gT-Xb7jMQlQjyk92r9p6RYcM3gTkDOseECGJ-2r6vuFoYd5ncEK2Nwyggrss9owajGzs-L2ZZKCN6V2cmviU6KG80upbdyntPaZZjtRWUQLYG3o6C3cClzjAKEGLdF8UeeyWGqpLZUP76gebXo7-X2zqd2LH-iXZ6xYB4OGZ0MSxGozHomyjs3oXJYLCM-LirH_BIFyEuH2EoQ3NXWl_6THGK1hCiIJzVFbN0yW7N3dqeUSbHWmxYn7';
 
 export default function ProfileSetup() {
-  const navigation = useNavigation<NativeStackNavigationProp<AuthStackParamList, 'ProfileSetup'>>();
+  const navigation = useNavigation<ProfileSetupNavigationProp>();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
 
@@ -54,13 +59,19 @@ export default function ProfileSetup() {
   const labelColor = isDark ? COLORS.slate300 : COLORS.slate700;
   const inputBg = isDark ? COLORS.slate800 : COLORS.white;
   const inputBorder = isDark ? COLORS.slate800 : COLORS.primaryTint20;
+  const isNameValid = fullName.trim().length > 0;
 
   const handlePickImage = () => {
     // Integrate with expo-image-picker or react-native-image-picker
   };
 
   const handleContinue = () => {
-    // handle navigation / submission
+    if (!isNameValid) {
+      return;
+    }
+
+    const rootNavigation = navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
+    rootNavigation?.replace('Main');
   };
 
   return (
@@ -194,9 +205,10 @@ export default function ProfileSetup() {
         {/* Continue button in normal flow (not fixed) */}
         <View style={styles.footer}>
           <TouchableOpacity
-            style={styles.continueBtn}
+            style={[styles.continueBtn, !isNameValid && styles.continueBtnDisabled]}
             activeOpacity={0.88}
             onPress={handleContinue}
+            disabled={!isNameValid}
           >
             <Text style={styles.continueBtnText}>Continue</Text>
             <Ionicons name="arrow-forward" size={20} color={COLORS.white} />
@@ -368,6 +380,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 6,
+  },
+  continueBtnDisabled: {
+    opacity: 0.55,
   },
   continueBtnText: {
     color: COLORS.white,
